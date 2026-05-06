@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ysm单词站 - 专业英语教学平台</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #7c3aed;
+            --accent: #f59e0b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Lexend', 'Noto Sans SC', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* 顶部导航 */
+        header {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo { font-size: 1.8rem; font-weight: 800; color: var(--primary); letter-spacing: -1px; }
+
+        /* 场景选择器 */
+        .scene-nav {
+            display: flex;
+            gap: 10px;
+            padding: 1rem 2rem;
+            overflow-x: auto;
+            background: #fff;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .scene-btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            cursor: pointer;
+            white-space: nowrap;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .scene-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* 主学习区 */
+        main {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* 单词卡片 - 教学特大字体 */
+        .word-card {
+            background: var(--card-bg);
+            border-radius: 30px;
+            padding: 3rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            text-align: center;
+            position: relative;
+            transition: transform 0.3s;
+        }
+
+        .word-image {
+            width: 100%;
+            height: 300px;
+            border-radius: 20px;
+            object-fit: cover;
+            margin-bottom: 2rem;
+            background: #eee;
+        }
+
+        .word-en {
+            font-size: 6rem; /* 特大字体 */
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+            margin-bottom: 1rem;
+            cursor: pointer;
+        }
+
+        .word-phonetic {
+            font-size: 2rem;
+            color: var(--text-sub);
+            font-family: 'Arial';
+            margin-bottom: 1.5rem;
+        }
+
+        .word-zh {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 2rem;
+        }
+
+        /* 系统化学习板块 */
+        .system-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            text-align: left;
+            margin-top: 2rem;
+            border-top: 2px dashed #e2e8f0;
+            padding-top: 2rem;
+        }
+
+        .info-box {
+            background: #f1f5f9;
+            padding: 1.5rem;
+            border-radius: 15px;
+        }
+
+        .info-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .info-content { font-size: 1.3rem; line-height: 1.5; }
+
+        /* 控制按钮 */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .btn {
+            padding: 1.2rem 2.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        .btn-prev { background: #e2e8f0; color: var(--text-main); }
+        .btn-next { background: var(--primary); color: white; }
+        .btn-audio { background: var(--secondary); color: white; }
+        .btn:active { transform: scale(0.95); }
+
+        @media (max-width: 768px) {
+            .word-en { font-size: 3.5rem; }
+            .word-zh { font-size: 2rem; }
+            .system-info { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">ysm单词站</div>
+    <div id="stats" style="font-weight: 600;">进度: 1 / 3000</div>
+</header>
+
+<nav class="scene-nav" id="sceneNav">
+    <button class="scene-btn active" onclick="filterScene('School')">🏫 校园生活</button>
+    <button class="scene-btn" onclick="filterScene('Nature')">🌿 自然生态</button>
+    <button class="scene-btn" onclick="filterScene('Family')">🏠 家庭社交</button>
+    <button class="scene-btn" onclick="filterScene('Emotion')">😊 情感表达</button>
+</nav>
+
+<main>
+    <div class="word-card" id="card">
+        <img src="" alt="word image" class="word-image" id="wordImage">
+        <div class="word-en" id="wordEn" onclick="playAudio()">Learning</div>
+        <div class="word-phonetic" id="wordPh">/ˈlɜːrnɪŋ/</div>
+        <div class="word-zh" id="wordZh">学习</div>
+
+        <div class="system-info">
+            <div class="info-box">
+                <div class="info-title">🌿 词根词缀 (Membean模式)</div>
+                <div class="info-content" id="wordRoot">learn (学) + ing (名词后缀)</div>
+            </div>
+            <div class="info-box">
+                <div class="info-title">🔄 词性转换</div>
+                <div class="info-content" id="wordMorph">n. learning / v. learn / adj. learned</div>
+            </div>
+            <div class="info-box">
+                <div class="info-title">🧩 组合词 (KidsFlash)</div>
+                <div class="info-content" id="wordCombo">Learning center / Machine learning</div>
+            </div>
+            <div class="info-box">
+                <div class="info-title">💡 记忆钩子</div>
+                <div class="info-content" id="wordHook">耳朵(ear)在中间，学习要多听。</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn btn-prev" onclick="prevWord()">上一个</button>
+        <button class="btn btn-audio" onclick="playAudio()">📢 发音</button>
+        <button class="btn btn-next" onclick="nextWord()">下一个</button>
+    </div>
+</main>
+
+<script>
+    // 模拟词库 (实际应用中可从此导入您上传的txt文件)
+    const dictionary = [
+        {
+            en: "classroom", zh: "教室", ph: "/ˈklɑːsruːm/", scene: "School",
+            root: "class (班级) + room (房间)",
+            morph: "pl. classrooms",
+            combo: "classroom layout / digital classroom",
+            hook: "班级(class)所在的房间(room)就是教室。"
+        },
+        {
+            en: "dinosaur", zh: "恐龙", ph: "/ˈdaɪnəsɔːr/", scene: "Nature",
+            root: "deinos (恐怖) + sauros (蜥蜴)",
+            morph: "adj. dinosaurian",
+            combo: "dinosaur egg / extinct dinosaurs",
+            hook: "恐怖(dino)的蜥蜴(saur)。"
+        },
+        {
+            en: "volunteer", zh: "志愿者", ph: "/ˌvɒlənˈtɪər/", scene: "Family",
+            root: "vol (意志/心愿) + unt + eer (人)",
+            morph: "v. volunteer / adj. voluntary",
+            combo: "community volunteer / volunteer work",
+            hook: "出自内心意愿(vol)去做事的人。"
+        }
+    ];
+
+    let currentIndex = 0;
+    let filteredList = [...dictionary];
+
+    // 初始化显示
+    function updateDisplay() {
+        const word = filteredList[currentIndex];
+        document.getElementById('wordEn').innerText = word.en;
+        document.getElementById('wordZh').innerText = word.zh;
+        document.getElementById('wordPh').innerText = word.ph;
+        document.getElementById('wordRoot').innerText = word.root;
+        document.getElementById('wordMorph').innerText = word.morph;
+        document.getElementById('wordCombo').innerText = word.combo;
+        document.getElementById('wordHook').innerText = word.hook;
+        document.getElementById('stats').innerText = `进度: ${currentIndex + 1} / ${filteredList.length}`;
+        
+        // 获取 Unsplash 图片
+        const imgUrl = `https://source.unsplash.com/800x450/?${word.en},education`;
+        document.getElementById('wordImage').src = imgUrl;
+
+        // 切换动画
+        const card = document.getElementById('card');
+        card.style.transform = "translateY(-10px)";
+        setTimeout(() => card.style.transform = "translateY(0)", 200);
+    }
+
+    // 真人发音功能
+    function playAudio() {
+        const word = filteredList[currentIndex].en;
+        const utterance = new SpeechSynthesisUtterance(word);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.8; // 稍微放慢一点，方便教学
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // 翻页逻辑
+    function nextWord() {
+        if (currentIndex < filteredList.length - 1) {
+            currentIndex++;
+            updateDisplay();
+        }
+    }
+
+    function prevWord() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            updateDisplay();
+        }
+    }
+
+    // 分类筛选
+    function filterScene(scene) {
+        filteredList = dictionary.filter(w => w.scene === scene);
+        currentIndex = 0;
+        
+        // 更新按钮样式
+        document.querySelectorAll('.scene-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if(btn.innerText.includes(scene)) btn.classList.add('active');
+        });
+        
+        updateDisplay();
+    }
+
+    // 键盘支持
+    document.addEventListener('keydown', (e) => {
+        if (e.key === "ArrowRight") nextWord();
+        if (e.key === "ArrowLeft") prevWord();
+        if (e.key === " ") { e.preventDefault(); playAudio(); }
+    });
+
+    window.onload = updateDisplay;
+</script>
+
+</body>
+</html>
